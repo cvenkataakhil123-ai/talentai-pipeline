@@ -1,0 +1,8 @@
+.env
+.venv/
+*.pem
+.hr_signup_code
+.secret_key
+talentai_users.json
+talentai_local_store.json
+__pycache__/

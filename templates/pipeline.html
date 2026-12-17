@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Extraction Studio | TalentAI Pipeline</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-soft: #11182d;
+      --card: #151e36;
+      --border: #253358;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --accent: #06b6d4;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+    a { color: inherit; text-decoration: none; }
+    .navbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(11, 16, 32, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1280px; margin: 0 auto; padding: 0.85rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.7rem; font-weight: 700; font-size: 1.15rem; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 0.95rem;
+    }
+    .nav-links { display: flex; align-items: center; gap: 0.35rem; }
+    .nav-links a {
+      padding: 0.5rem 0.9rem; border-radius: 9px; font-size: 0.9rem; font-weight: 500; color: var(--muted);
+    }
+    .nav-links a:hover, .nav-links a.active { color: #fff; background: rgba(99, 102, 241, 0.18); }
+    .menu-toggle {
+      display: none; background: var(--card); border: 1px solid var(--border);
+      color: var(--text); padding: 0.45rem 0.7rem; border-radius: 8px; cursor: pointer;
+    }
+    .container { max-width: 1280px; margin: 0 auto; padding: 2rem 1.5rem 3rem; }
+    .page-header { margin-bottom: 1.5rem; }
+    .page-header h1 { font-size: 1.75rem; margin-bottom: 0.35rem; }
+    .page-header p { color: var(--muted); font-size: 0.95rem; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+    }
+    .panel h2 { font-size: 1.08rem; margin-bottom: 1rem; }
+    .presets { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+    .preset-btn {
+      background: var(--bg-soft); border: 1px solid var(--border); color: var(--text);
+      padding: 0.4rem 0.75rem; border-radius: 8px; font-size: 0.8rem; cursor: pointer;
+    }
+    .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+      background: var(--bg);
+      margin-bottom: 1rem;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .dropzone:hover { border-color: var(--primary); }
+    .dropzone p { font-size: 0.86rem; color: var(--muted); }
+    .dropzone strong { color: var(--accent); }
+
+    .form-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;
+    }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.3rem; }
+    input, textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; color: var(--text); padding: 0.68rem 0.85rem;
+      font-family: inherit; font-size: 0.88rem; outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--primary); }
+    textarea { min-height: 210px; resize: vertical; }
+
+    .btn-primary {
+      width: 100%; margin-top: 1rem; padding: 0.8rem 1.25rem;
+      background: linear-gradient(135deg, var(--primary), #4f46e5);
+      color: #fff; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Stage Progress */
+    .stage-list { display: grid; gap: 0.65rem; margin-bottom: 1.25rem; }
+    .stage-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.75rem 0.9rem; border-radius: 10px;
+      background: var(--bg-soft); border: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+    .stage-item.done { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.08); }
+    .stage-pill {
+      font-size: 0.74rem; padding: 0.2rem 0.55rem; border-radius: 999px; font-weight: 600;
+      background: rgba(148, 163, 184, 0.16); color: var(--muted);
+    }
+    .stage-item.done .stage-pill { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+
+    /* Extracted Profile Preview */
+    .empty-state {
+      text-align: center; padding: 2.5rem 1rem; color: var(--muted); font-size: 0.92rem;
+    }
+    .profile-card {
+      background: var(--bg-soft); border: 1px solid var(--border); border-radius: 12px; padding: 1.15rem;
+    }
+    .profile-top {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1rem;
+    }
+    .score-badge {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      padding: 0.55rem 0.9rem; border-radius: 12px; text-align: center; min-width: 92px;
+    }
+    .score-badge strong { display: block; font-size: 1.3rem; line-height: 1.1; }
+    .score-badge span { font-size: 0.7rem; text-transform: uppercase; }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.35rem; }
+    .chip {
+      padding: 0.24rem 0.6rem; border-radius: 999px; font-size: 0.76rem; font-weight: 500;
+      background: rgba(99, 102, 241, 0.16); border: 1px solid rgba(99, 102, 241, 0.35); color: #c7d2fe;
+    }
+    .chip.missing {
+      background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5;
+    }
+    pre.json-box {
+      margin-top: 1rem; background: #070b16; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.9rem; overflow-x: auto; font-size: 0.76rem; color: #67e8f9; max-height: 220px;
+    }
+    .cat-block { margin-bottom: 0.75rem; }
+    .cat-label { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none; position: absolute; top: 62px; left: 0; right: 0;
+        background: var(--bg-soft); border-bottom: 1px solid var(--border); flex-direction: column; padding: 1rem;
+      }
+      .nav-links.open { display: flex; }
+      .menu-toggle { display: inline-block; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="brand">
+        <div class="brand-icon">TA</div>
+        <span>TalentAI Pipeline</span>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="/">Dashboard</a>
+        <a href="/pipeline" class="active">Extraction Studio</a>
+        <a href="/candidates">Candidates</a>
+        <a href="/jobs">Job Roles</a>
+        <a href="/aws">AWS &amp; DynamoDB</a>
+      </div>
+      <button class="menu-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>Event-Driven Talent Extraction Studio</h1>
+      <p>Upload a resume file or paste raw candidate text to run NLP skill extraction, DynamoDB persistence, and SNS notifications.</p>
+    </div>
+
+    <div class="layout">
+      <section class="panel">
+        <h2>1. Candidate Ingestion Input</h2>
+        <div class="presets">
+          <button type="button" class="preset-btn" onclick="loadPreset('cloud')">Sample: Cloud AWS Engineer</button>
+          <button type="button" class="preset-btn" onclick="loadPreset('ai')">Sample: NLP / AI Engineer</button>
+          <button type="button" class="preset-btn" onclick="loadPreset('junior')">Sample: Junior Web Dev</button>
+        </div>
+
+        <form id="studioForm">
+          <div class="dropzone" onclick="document.getElementById('resumeFile').click()">
+            <input type="file" id="resumeFile" accept=".txt,.md,.json,.csv" style="display:none" />
+            <p id="fileLabel"><strong>Click to attach</strong> a `.txt`, `.md`, or `.json` resume file (optional)</p>
+          </div>
+
+          <div class="form-grid">
+            <div>
+              <label>Full Name (optional override)</label>
+              <input type="text" id="fullName" placeholder="Auto-extracted from text" />
+            </div>
+            <div>
+              <label>Email (optional override)</label>
+              <input type="text" id="email" placeholder="Auto-extracted from text" />
+            </div>
+            <div>
+              <label>Target Role (optional)</label>
+              <input type="text" id="targetRole" placeholder="e.g. Cloud Engineer" />
+            </div>
+            <div>
+              <label>Years of Experience (optional)</label>
+              <input type="number" id="expYears" min="0" max="45" placeholder="Auto-detected" />
+            </div>
+          </div>
+
+          <label>Raw Resume / Profile Text *</label>
+          <textarea id="rawText" placeholder="Paste full resume text, skills, certifications, and experience..."></textarea>
+
+          <button type="submit" class="btn-primary" id="runBtn">Trigger Event-Driven Pipeline</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>2. Live Pipeline Execution &amp; Output</h2>
+        <div class="stage-list" id="stageList">
+          <div class="stage-item" id="st1"><span>Stage 1 · Profile Ingestion &amp; Event Emit</span><span class="stage-pill">WAITING</span></div>
+          <div class="stage-item" id="st2"><span>Stage 2 · NLP Talent &amp; Skill Extraction</span><span class="stage-pill">WAITING</span></div>
+          <div class="stage-item" id="st3"><span>Stage 3 · DynamoDB Write &amp; Role Scoring</span><span class="stage-pill">WAITING</span></div>
+          <div class="stage-item" id="st4"><span>Stage 4 · Amazon SNS Notification Dispatch</span><span class="stage-pill">WAITING</span></div>
+        </div>
+
+        <div id="resultContainer">
+          <div class="empty-state">
+            Submit a candidate profile on the left to inspect extracted skills, job alignment, and the generated Amazon SNS JSON payload.
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const PRESETS = {
+      cloud: {
+        name: 'Vikram Menon',
+        role: 'Lead AWS Infrastructure Engineer',
+        text: `Vikram Menon
+Lead AWS Cloud & Event-Driven Systems Engineer
+Location: Bengaluru
+Email: vikram.menon@cloudops.in
+Phone: +91-99001-22334
+7+ years of hands-on experience designing scalable AWS backends.
+Core Skills: Python, Flask, Boto3, AWS, EC2, DynamoDB, SNS, SQS, IAM, Lambda, Terraform, Docker, Kubernetes, Linux, CI/CD, REST API.
+Certifications: AWS Certified Solutions Architect, Certified Kubernetes Administrator.
+Education: B.Tech in Electronics and Communication.`
+      },
+      ai: {
+        name: 'Ananya Iyer',
+        role: 'Applied NLP & LLM Engineer',
+        text: `Ananya Iyer
+Applied NLP & Machine Learning Engineer
+Location: Remote
+Email: ananya.iyer@nlpstudio.ai
+4 years building document parsing, entity extraction, and RAG pipelines.
+Skills: Python, NLP, Machine Learning, Deep Learning, LLM, PyTorch, RAG, LangChain, FastAPI, Docker, AWS, PostgreSQL, REST API.
+Education: M.S. in Artificial Intelligence.`
+      },
+      junior: {
+        name: 'Karthik Reddy',
+        role: 'Junior Full-Stack Developer',
+        text: `Karthik Reddy
+Junior Web Developer
+Location: Hyderabad
+Email: karthik.r@devmail.com
+1 year experience building responsive websites and Flask prototypes.
+Skills: HTML, CSS, JavaScript, Python, Flask, SQL, GitHub Actions.
+Education: B.Tech in Computer Science.`
+      }
+    };
+
+    function loadPreset(key) {
+      const p = PRESETS[key];
+      document.getElementById('fullName').value = p.name;
+      document.getElementById('targetRole').value = p.role;
+      document.getElementById('rawText').value = p.text;
+    }
+
+    document.getElementById('resumeFile').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        document.getElementById('fileLabel').innerHTML = `Attached: <strong>${escapeHtml(file.name)}</strong> (${Math.round(file.size / 1024)} KB)`;
+      }
+    });
+
+    document.getElementById('studioForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('runBtn');
+      const fileInput = document.getElementById('resumeFile');
+      const rawText = document.getElementById('rawText').value.trim();
+
+      if (!fileInput.files.length && rawText.length < 15) {
+        alert('Please upload a resume file or enter at least 15 characters of text.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Executing 4-Stage Pipeline...';
+      resetStages();
+
+      const fd = new FormData();
+      fd.append('raw_text', rawText);
+      fd.append('full_name', document.getElementById('fullName').value.trim());
+      fd.append('email', document.getElementById('email').value.trim());
+      fd.append('target_role', document.getElementById('targetRole').value.trim());
+      fd.append('experience_years', document.getElementById('expYears').value.trim());
+      if (fileInput.files.length) {
+        fd.append('resume_file', fileInput.files[0]);
+      }
+
+      try {
+        const res = await fetch('/api/pipeline/ingest', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Pipeline error');
+
+        animateStages(data.stages);
+        renderResult(data);
+      } catch (err) {
+        document.getElementById('resultContainer').innerHTML =
+          `<div style="padding:1rem;border-radius:10px;background:rgba(239,68,68,0.14);color:#fca5a5;">${escapeHtml(err.message)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Trigger Event-Driven Pipeline';
+      }
+    });
+
+    function resetStages() {
+      ['st1', 'st2', 'st3', 'st4'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('done');
+        el.querySelector('.stage-pill').textContent = 'RUNNING...';
+      });
+    }
+
+    function animateStages(stages) {
+      const ids = ['st1', 'st2', 'st3', 'st4'];
+      ids.forEach((id, idx) => {
+        setTimeout(() => {
+          const el = document.getElementById(id);
+          el.classList.add('done');
+          el.querySelector('.stage-pill').textContent = stages[idx]?.status || 'COMPLETED';
+        }, idx * 140);
+      });
+    }
+
+    function renderResult(data) {
+      const c = data.candidate;
+      const catsHtml = Object.entries(c.skill_categories || {}).map(([cat, sks]) => `
+        <div class="cat-block">
+          <div class="cat-label">${escapeHtml(cat)}</div>
+          <div class="chip-group">${sks.map(s => `<span class="chip">${escapeHtml(s)}</span>`).join('')}</div>
+        </div>
+      `).join('');
+
+      const missingHtml = (c.missing_skills || []).length
+        ? `<div class="cat-block">
+             <div class="cat-label">Missing Skills for ${escapeHtml(c.matched_job_title)}</div>
+             <div class="chip-group">${c.missing_skills.map(s => `<span class="chip missing">${escapeHtml(s)}</span>`).join('')}</div>
+           </div>`
+        : '';
+
+      document.getElementById('resultContainer').innerHTML = `
+        <div class="profile-card">
+          <div class="profile-top">
+            <div>
+              <h3 style="font-size:1.15rem;">${escapeHtml(c.full_name)}</h3>
+              <div style="font-size:0.85rem;color:var(--muted);">
+                ${escapeHtml(c.target_role)} · ${c.experience_years} yrs (${escapeHtml(c.seniority_level)})<br/>
+                ${escapeHtml(c.email)} · ${escapeHtml(c.location)}
+              </div>
+            </div>
+            <div class="score-badge">
+              <strong>${c.match_score}%</strong>
+              <span>Best Match</span>
+            </div>
+          </div>
+
+          <div style="font-size:0.84rem;margin-bottom:0.85rem;padding:0.6rem 0.75rem;border-radius:8px;background:var(--bg);">
+            Matched Role: <strong>${escapeHtml(c.matched_job_title)}</strong> · Status: <strong>${escapeHtml(c.pipeline_status)}</strong>
+          </div>
+
+          ${catsHtml || '<p style="color:var(--muted);font-size:0.85rem;">No taxonomy skills matched.</p>'}
+          ${missingHtml}
+
+          <div class="cat-label" style="margin-top:0.9rem;">Dispatched SNS Event Payload</div>
+          <pre class="json-box">${escapeHtml(JSON.stringify(data.event, null, 2))}</pre>
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+  </script>
+{% include "_ui.html" %}
+</body>
+</html>

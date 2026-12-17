@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AWS &amp; DynamoDB Architecture | TalentAI Pipeline</title>
+  <style>
+    :root {
+      --bg: #0b1020; --bg-soft: #11182d; --card: #151e36; --border: #253358;
+      --text: #eef2ff; --muted: #94a3b8; --primary: #6366f1; --accent: #06b6d4;
+      --success: #10b981; --warning: #f59e0b; --danger: #ef4444; --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.55;
+    }
+    a { color: inherit; text-decoration: none; }
+    .navbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(11, 16, 32, 0.9); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1280px; margin: 0 auto; padding: 0.85rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.7rem; font-weight: 700; font-size: 1.15rem; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 0.95rem;
+    }
+    .nav-links { display: flex; align-items: center; gap: 0.35rem; }
+    .nav-links a { padding: 0.5rem 0.9rem; border-radius: 9px; font-size: 0.9rem; font-weight: 500; color: var(--muted); }
+    .nav-links a:hover, .nav-links a.active { color: #fff; background: rgba(99, 102, 241, 0.18); }
+    .menu-toggle {
+      display: none; background: var(--card); border: 1px solid var(--border);
+      color: var(--text); padding: 0.45rem 0.7rem; border-radius: 8px; cursor: pointer;
+    }
+    .container { max-width: 1280px; margin: 0 auto; padding: 2rem 1.5rem 3rem; }
+    .page-header {
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem;
+    }
+    .page-header h1 { font-size: 1.75rem; }
+    .page-header p { color: var(--muted); font-size: 0.94rem; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.35rem;
+    }
+    .panel h2 { font-size: 1.08rem; margin-bottom: 0.9rem; }
+    .kv {
+      display: flex; justify-content: space-between; padding: 0.55rem 0;
+      border-bottom: 1px solid rgba(37, 51, 88, 0.6); font-size: 0.88rem; gap: 1rem;
+    }
+    .kv span { color: var(--muted); }
+    .kv strong { text-align: right; word-break: break-all; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 0.75rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    .btn {
+      padding: 0.6rem 1rem; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg-soft); color: var(--text); font-weight: 600; font-size: 0.84rem; cursor: pointer;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), #4f46e5); border-color: transparent; color: #fff; }
+    .btn-accent { background: rgba(6, 182, 212, 0.18); border-color: rgba(6, 182, 212, 0.4); color: #67e8f9; }
+    .input-row { display: flex; gap: 0.6rem; margin-top: 0.65rem; }
+    input {
+      flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+      color: var(--text); padding: 0.6rem 0.85rem; font-size: 0.86rem; outline: none;
+    }
+    pre.code {
+      background: #070b16; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.9rem; overflow-x: auto; font-size: 0.78rem; color: #a5f3fc; margin-top: 0.6rem;
+    }
+    .msg-box {
+      margin-top: 0.75rem; padding: 0.65rem 0.85rem; border-radius: 9px; font-size: 0.84rem; display: none;
+      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); color: #6ee7b7;
+    }
+
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none; position: absolute; top: 62px; left: 0; right: 0;
+        background: var(--bg-soft); border-bottom: 1px solid var(--border); flex-direction: column; padding: 1rem;
+      }
+      .nav-links.open { display: flex; }
+      .menu-toggle { display: inline-block; }
+      table { display: block; overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="brand"><div class="brand-icon">TA</div><span>TalentAI Pipeline</span></a>
+      <div class="nav-links" id="navLinks">
+        <a href="/">Dashboard</a>
+        <a href="/pipeline">Extraction Studio</a>
+        <a href="/candidates">Candidates</a>
+        <a href="/jobs">Job Roles</a>
+        <a href="/aws" class="active">AWS &amp; DynamoDB</a>
+      </div>
+      <button class="menu-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>AWS Integration, DynamoDB Schema &amp; EC2 Diagnostics</h1>
+        <p>Live Boto3 status across Amazon DynamoDB, Amazon SNS, AWS IAM/STS, and Amazon EC2 IMDSv2.</p>
+      </div>
+      <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+        <button class="btn" onclick="refreshAws()">↻ Re-check AWS</button>
+        <button class="btn btn-primary" onclick="bootstrapTables()">⚡ Auto-Create DynamoDB Tables (Boto3)</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <section class="panel">
+        <h2>1. Boto3, AWS IAM &amp; EC2 Runtime Status</h2>
+        <div id="awsStatusList">Loading AWS status...</div>
+      </section>
+
+      <section class="panel">
+        <h2>2. Amazon SNS Event Bus Controls</h2>
+        <p style="font-size:0.86rem;color:var(--muted);margin-bottom:0.75rem;">
+          Subscribe a recruiter email to receive real-time pipeline alerts or dispatch a test event.
+        </p>
+        <div class="input-row">
+          <input type="email" id="snsEmail" placeholder="recruiter@company.com" />
+          <button class="btn btn-accent" onclick="subscribeEmail()">Subscribe Email</button>
+        </div>
+        <div style="margin-top:0.85rem;">
+          <button class="btn btn-primary" onclick="sendTestPing()">Publish Test Event to Amazon SNS</button>
+        </div>
+        <div id="snsMsg" class="msg-box"></div>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-bottom:1.5rem;">
+      <h2>3. Amazon DynamoDB Database Design (4 Tables)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Table Name</th>
+            <th>Partition Key (PK)</th>
+            <th>Type</th>
+            <th>Live Status</th>
+            <th>Pipeline Purpose</th>
+          </tr>
+        </thead>
+        <tbody id="schemaTable"></tbody>
+      </table>
+    </section>
+
+    <div class="grid-2">
+      <section class="panel">
+        <h2>4. Manual AWS Console Setup (Quick Reference)</h2>
+        <p style="font-size:0.86rem;color:var(--muted);">
+          1. Open <strong>Amazon DynamoDB → Tables → Create table</strong> and create each of the 4 tables above with <em>On-demand</em> capacity.<br/>
+          2. Open <strong>Amazon SNS → Topics → Create topic</strong> (Standard), name it <code>talentai-pipeline-events</code>, and copy the ARN into <code>.env</code>.<br/>
+          3. Open <strong>AWS IAM</strong> and attach a role (on EC2) or user policy granting <code>dynamodb:*</code> on the 4 tables and <code>sns:Publish</code>/<code>sns:Subscribe</code> on your topic.
+        </p>
+      </section>
+
+      <section class="panel">
+        <h2>5. Recommended Least-Privilege IAM Policy</h2>
+        <pre class="code">{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:PutItem", "dynamodb:GetItem",
+        "dynamodb:UpdateItem", "dynamodb:DeleteItem",
+        "dynamodb:Scan", "dynamodb:DescribeTable"
+      ],
+      "Resource": "arn:aws:dynamodb:*:*:table/TalentAI_*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["sns:Publish", "sns:Subscribe"],
+      "Resource": "arn:aws:sns:*:*:talentai-pipeline-events"
+    }
+  ]
+}</pre>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    async function loadAwsStatus() {
+      const res = await fetch('/api/aws/status');
+      const d = await res.json();
+
+      document.getElementById('awsStatusList').innerHTML = `
+        <div class="kv"><span>Active Pipeline Mode</span><strong>${d.mode.toUpperCase()} (configured: ${d.configured_mode})</strong></div>
+        <div class="kv"><span>Boto3 SDK Installed</span><strong>${d.boto3_installed ? 'Yes' : 'No (pip install boto3)'}</strong></div>
+        <div class="kv"><span>AWS Region</span><strong>${escapeHtml(d.aws_region)}</strong></div>
+        <div class="kv"><span>IAM Caller Identity (STS)</span><strong>${d.iam_identity ? escapeHtml(d.iam_identity.arn) : 'Not Authenticated (Demo Mode)'}</strong></div>
+        <div class="kv"><span>SNS Topic ARN</span><strong>${escapeHtml(d.sns_topic_arn || 'Not configured in .env')}</strong></div>
+        <div class="kv"><span>EC2 Instance Hosting</span><strong>${d.ec2_metadata.on_ec2 ? `${d.ec2_metadata.instance_id} (${d.ec2_metadata.availability_zone})` : 'Local / Non-EC2 Host'}</strong></div>
+        ${d.aws_error ? `<div style="margin-top:0.75rem;font-size:0.8rem;color:#fcd34d;">Note: ${escapeHtml(d.aws_error)}</div>` : ''}
+      `;
+
+      document.getElementById('schemaTable').innerHTML = d.dynamodb_schema.map(row => `
+        <tr>
+          <td><code>${escapeHtml(row.table_name)}</code></td>
+          <td><code>${escapeHtml(row.partition_key)}</code></td>
+          <td>String (${escapeHtml(row.key_type)})</td>
+          <td><strong>${escapeHtml(d.table_statuses[row.table_name] || 'LOCAL_JSON')}</strong></td>
+          <td style="color:var(--muted);">${escapeHtml(row.purpose)}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function refreshAws() {
+      await fetch('/api/aws/refresh', { method: 'POST' });
+      loadAwsStatus();
+    }
+
+    async function bootstrapTables() {
+      const res = await fetch('/api/aws/bootstrap', { method: 'POST' });
+      const data = await res.json();
+      const box = document.getElementById('snsMsg');
+      box.style.display = 'block';
+      box.textContent = res.ok ? `DynamoDB Result: ${JSON.stringify(data.results)}` : `Error: ${data.error}`;
+      loadAwsStatus();
+    }
+
+    async function subscribeEmail() {
+      const email = document.getElementById('snsEmail').value.trim();
+      const res = await fetch('/api/aws/sns/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      const data = await res.json();
+      const box = document.getElementById('snsMsg');
+      box.style.display = 'block';
+      box.textContent = data.message || data.error;
+    }
+
+    async function sendTestPing() {
+      const res = await fetch('/api/aws/sns/test', { method: 'POST' });
+      const data = await res.json();
+      const box = document.getElementById('snsMsg');
+      box.style.display = 'block';
+      box.textContent = `SNS Dispatch (${data.delivery_mode}) · Message ID: ${data.sns_message_id}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    loadAwsStatus();
+  </script>
+{% include "_ui.html" %}
+</body>
+</html>

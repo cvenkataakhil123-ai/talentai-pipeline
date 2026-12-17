@@ -1,0 +1,24 @@
+<style>
+:root,html.light{--bg:#f7f7fb;--bg-soft:#f3f2fa;--card:#fff;--card-hover:#f3f1fe;--border:#e3e3ee;--text:#1b1d2e;--muted:#5d6178;--primary:#5b45e0;--primary-hover:#4a35c9;--accent:#5b45e0;--radius:12px;--shadow:none}
+*{box-sizing:border-box;scrollbar-width:none}*::-webkit-scrollbar{display:none}
+html,body{margin:0;overflow-x:hidden}
+body{background:var(--bg)!important;color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.5}
+a{color:var(--accent)} img,table{max-width:100%} pre{white-space:pre-wrap;overflow-wrap:anywhere}
+main h1{font-size:26px!important;margin:0 0 14px}
+:is(.card,.kpi-card,.candidate-card,.flow-box,.col,.c,.box,.donut-card){background:#fff!important;border:1px solid var(--border)!important;border-radius:14px!important;box-shadow:0 1px 3px rgba(27,29,46,.05)!important}
+.box{padding:22px;margin-bottom:16px}
+button,.btn{min-height:40px;border-radius:10px!important;cursor:pointer;font:inherit;transition:background .15s}
+button{border:1px solid var(--border);background:#fff;color:var(--text);padding:8px 14px}
+button:hover{background:var(--card-hover)}
+.btn-primary,.box button,main form .btn:not([class*=secondary]){background:var(--primary)!important;color:#fff!important;border:0!important}
+.btn-success{background:#e7f8ee!important;color:#14603a!important;border-color:#a7e3c1!important}
+.btn-danger{background:#fdecec!important;color:#9f1c1c!important;border-color:#f5baba!important}
+input,textarea,select{min-height:40px;background:#fff!important;color:var(--text)!important;border:1px solid #cfd0e0!important;border-radius:10px!important;padding:8px 10px;font:inherit}
+input[type=range],input[type=checkbox]{min-height:0;border:0!important;accent-color:var(--primary)}
+.box input{width:100%;margin:4px 0 12px}
+:is([class*=badge],[class*=chip],[class*=tag],[class*=pill]):not([class*=stage]):not([class*=tags]):not([class*=chips]):not([class$=pills]){background:#efedfd!important;color:#3f2fb0!important;border-color:#dcd7fb!important}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a99cf5;outline-offset:2px}
+.mode-pill{display:none!important}.err{color:#b91c1c}.kpi-sub{display:none}[class*=danger]{opacity:1!important;color:#9f1c1c!important}
+main>*,.donut-card{animation:rise .35s ease backwards}@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>

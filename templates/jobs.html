@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Roles | TalentAI Pipeline</title>
+  <style>
+    :root {
+      --bg: #0b1020; --bg-soft: #11182d; --card: #151e36; --border: #253358;
+      --text: #eef2ff; --muted: #94a3b8; --primary: #6366f1; --accent: #06b6d4;
+      --success: #10b981; --danger: #ef4444; --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.55;
+    }
+    a { color: inherit; text-decoration: none; }
+    .navbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(11, 16, 32, 0.9); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1280px; margin: 0 auto; padding: 0.85rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.7rem; font-weight: 700; font-size: 1.15rem; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 0.95rem;
+    }
+    .nav-links { display: flex; align-items: center; gap: 0.35rem; }
+    .nav-links a { padding: 0.5rem 0.9rem; border-radius: 9px; font-size: 0.9rem; font-weight: 500; color: var(--muted); }
+    .nav-links a:hover, .nav-links a.active { color: #fff; background: rgba(99, 102, 241, 0.18); }
+    .menu-toggle {
+      display: none; background: var(--card); border: 1px solid var(--border);
+      color: var(--text); padding: 0.45rem 0.7rem; border-radius: 8px; cursor: pointer;
+    }
+    .container { max-width: 1280px; margin: 0 auto; padding: 2rem 1.5rem 3rem; }
+    .page-header { margin-bottom: 1.5rem; }
+    .page-header h1 { font-size: 1.75rem; margin-bottom: 0.35rem; }
+    .page-header p { color: var(--muted); font-size: 0.94rem; }
+
+    .layout { display: grid; grid-template-columns: 0.95fr 1.25fr; gap: 1.5rem; align-items: start; }
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.35rem;
+    }
+    .panel h2 { font-size: 1.08rem; margin-bottom: 1rem; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.3rem; margin-top: 0.75rem; }
+    input {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; color: var(--text); padding: 0.65rem 0.85rem; font-size: 0.88rem; outline: none;
+    }
+    input:focus { border-color: var(--primary); }
+    .btn-primary {
+      width: 100%; margin-top: 1.1rem; padding: 0.78rem; border: none; border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #4f46e5); color: #fff; font-weight: 600; cursor: pointer;
+    }
+
+    .job-card {
+      background: var(--bg-soft); border: 1px solid var(--border); border-radius: 12px;
+      padding: 1.1rem; margin-bottom: 0.9rem;
+    }
+    .job-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.38rem; margin-top: 0.4rem; }
+    .chip {
+      padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.74rem;
+      background: rgba(99, 102, 241, 0.16); border: 1px solid rgba(99, 102, 241, 0.35); color: #c7d2fe;
+    }
+    .chip.pref { background: rgba(6, 182, 212, 0.14); border-color: rgba(6, 182, 212, 0.32); color: #67e8f9; }
+    .del-btn {
+      background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5; padding: 0.32rem 0.65rem; border-radius: 8px; cursor: pointer; font-size: 0.78rem;
+    }
+
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none; position: absolute; top: 62px; left: 0; right: 0;
+        background: var(--bg-soft); border-bottom: 1px solid var(--border); flex-direction: column; padding: 1rem;
+      }
+      .nav-links.open { display: flex; }
+      .menu-toggle { display: inline-block; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="brand"><div class="brand-icon">TA</div><span>TalentAI Pipeline</span></a>
+      <div class="nav-links" id="navLinks">
+        <a href="/">Dashboard</a>
+        <a href="/pipeline">Extraction Studio</a>
+        <a href="/candidates">Candidates</a>
+        <a href="/jobs" class="active">Job Roles</a>
+        <a href="/aws">AWS &amp; DynamoDB</a>
+      </div>
+      <button class="menu-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>Job Requisitions &amp; Role Matching Benchmarks</h1>
+      <p>Define open roles in <code>TalentAI_JobRequisitions</code>. Adding a role automatically re-scores all candidates.</p>
+    </div>
+
+    <div class="layout">
+      <section class="panel">
+        <h2>Create New Job Requisition</h2>
+        <form id="jobForm">
+          <label>Job Title *</label>
+          <input type="text" id="jTitle" required placeholder="e.g. AWS DevOps & Pipeline Architect" />
+          <label>Department</label>
+          <input type="text" id="jDept" placeholder="e.g. Cloud Infrastructure" />
+          <label>Location</label>
+          <input type="text" id="jLoc" placeholder="e.g. Bengaluru / Remote" />
+          <label>Minimum Years of Experience</label>
+          <input type="number" id="jExp" value="3" min="0" max="25" />
+          <label>Required Skills (comma-separated)</label>
+          <input type="text" id="jReq" placeholder="Python, AWS, DynamoDB, SNS, EC2, IAM" />
+          <label>Preferred Skills (comma-separated)</label>
+          <input type="text" id="jPref" placeholder="Docker, Terraform, Flask, REST API" />
+          <button type="submit" class="btn-primary">Save Role &amp; Re-Score Candidates</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>Active Requisitions</h2>
+        <div id="jobsList">Loading requisitions...</div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    async function loadJobs() {
+      const res = await fetch('/api/jobs');
+      const data = await res.json();
+      const jobs = data.jobs || [];
+      const container = document.getElementById('jobsList');
+      if (!jobs.length) {
+        container.innerHTML = '<p style="color:var(--muted);">No open job requisitions found.</p>';
+        return;
+      }
+      container.innerHTML = jobs.map(j => `
+        <div class="job-card">
+          <div class="job-top">
+            <div>
+              <strong style="font-size:1.05rem;">${escapeHtml(j.title)}</strong>
+              <div style="font-size:0.82rem;color:var(--muted);">
+                ${escapeHtml(j.job_id)} · ${escapeHtml(j.department)} · ${escapeHtml(j.location)} · Min ${j.min_experience} yrs
+              </div>
+            </div>
+            <button class="del-btn" onclick="deleteJob('${escapeHtml(j.job_id)}')">Delete</button>
+          </div>
+          <div style="margin-top:0.65rem;font-size:0.75rem;color:var(--muted);">REQUIRED SKILLS</div>
+          <div class="chips">${(j.required_skills || []).map(s => `<span class="chip">${escapeHtml(s)}</span>`).join('')}</div>
+          ${(j.preferred_skills || []).length ? `
+            <div style="margin-top:0.55rem;font-size:0.75rem;color:var(--muted);">PREFERRED SKILLS</div>
+            <div class="chips">${j.preferred_skills.map(s => `<span class="chip pref">${escapeHtml(s)}</span>`).join('')}</div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('jobForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        title: document.getElementById('jTitle').value.trim(),
+        department: document.getElementById('jDept').value.trim(),
+        location: document.getElementById('jLoc').value.trim(),
+        min_experience: Number(document.getElementById('jExp').value || 0),
+        required_skills: document.getElementById('jReq').value.split(',').map(s => s.trim()).filter(Boolean),
+        preferred_skills: document.getElementById('jPref').value.split(',').map(s => s.trim()).filter(Boolean),
+      };
+      const res = await fetch('/api/jobs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        document.getElementById('jobForm').reset();
+        loadJobs();
+      }
+    });
+
+    async function deleteJob(id) {
+      if (!confirm('Delete this job requisition?')) return;
+      await fetch(`/api/jobs/${id}`, { method: 'DELETE' });
+      loadJobs();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    loadJobs();
+  </script>
+{% include "_ui.html" %}
+</body>
+</html>
