@@ -28,7 +28,6 @@ main{max-width:none!important;height:calc(100vh - 64px)!important;margin:0}
 <section class="box" id="roles"><h2>Open roles</h2>{% for j in jobs %}<p><b>{{j.title}}</b>, {{j.location}}<br>{% for s in j.required_skills %}<span class="skill">{{s}}</span>{% endfor %}</p>{% else %}<p>No open roles right now.</p>{% endfor %}</section>
 <section class="box" id="mine"><h2>My applications</h2>
 {% for c in applications|reverse %}<article><h3>{{c.matched_job_title}}</h3><div class="ring" style="background:conic-gradient(#7c3aed {{c.match_score}}%,#e4e4f4 0)"></div><p><b>{{c.match_score}}% match</b></p>
-{% if c.scores %}<p><b>Talent score: {{c.talent_score}}/100</b><br>Impact {{c.scores.impact}} · Brevity {{c.scores.brevity}} · Style {{c.scores.style}} · Soft skills {{c.scores.soft_skills}}</p>{% endif %}
 {% if c.pipeline_status=='ARCHIVED' %}<p>This application is closed.</p>{% else %}{% set n={'INGESTED':1,'EXTRACTED':2,'SHORTLISTED':3}.get(c.pipeline_status,1) %}
 <div class="steps">{% for label in ['Received','Reviewed','Shortlisted'] %}<span class="{{'on' if loop.index<=n}}">{{label}}</span>{% endfor %}</div>{% endif %}
 {% for s in c.extracted_skills %}<span class="skill">{{s}}</span>{% endfor %}</article>

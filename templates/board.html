@@ -499,7 +499,7 @@ cols.ondrop=e=>{e.preventDefault();const s=e.target.closest('.col');if(s)move(e.
 cols.ondragend=()=>cols.querySelectorAll('.col').forEach(c=>c.classList.remove('over'));
 $('q').oninput=$('min').oninput=draw;
 $('csv').onclick=()=>{
-  const k=['full_name','email','phone','location','experience_years','matched_job_title','match_score','talent_score','pipeline_status'];
+  const k=['full_name','email','phone','location','experience_years','matched_job_title','match_score','pipeline_status'];
   const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[k.join(','),...shown().map(c=>k.map(f=>q(c[f])).join(','))].join('\n')],{type:'text/csv'}));a.download='candidates.csv';a.click();
 };

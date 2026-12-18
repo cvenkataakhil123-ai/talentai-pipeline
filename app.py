@@ -325,43 +325,6 @@ def extract_talent_profile(raw_text: str, overrides: dict[str, Any] | None = Non
     }
 
 
-ACTION_VERBS = {"achieved", "automated", "built", "created", "delivered", "designed", "developed",
-                "deployed", "implemented", "improved", "increased", "launched", "led", "managed",
-                "optimized", "reduced", "solved"}
-SOFT_SKILLS = ["communication", "teamwork", "leadership", "problem solving", "adaptability",
-               "time management", "collaboration", "critical thinking", "creativity", "mentoring"]
-
-
-def score_resume_quality(text: str) -> dict[str, Any]:
-    """Rule-based impact, brevity, style and soft-skill scores (0-100) plus their average."""
-    lower = text.lower().replace("-", " ")
-    words = re.findall(r"[a-z']+", lower)
-    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
-
-    # Impact: distinct action verbs and measurable results
-    verbs = len(ACTION_VERBS & set(words))
-    numbers = len(re.findall(r"\d+(?:\.\d+)?\s*(?:%|percent|users|projects|hours)", lower))
-    impact = min(100, verbs * 10 + numbers * 15)
-
-    # Brevity: 250 to 700 words is ideal
-    count = len(words)
-    if count < 250:
-        brevity = round(count / 250 * 100)
-    else:
-        brevity = max(0, 100 - max(0, count - 700) // 7)
-
-    # Style: standard sections, no first-person pronouns, no very long lines
-    sections = sum(s in lower for s in ("education", "skills", "experience", "projects"))
-    pronouns = sum(w in ("i", "me", "my") for w in words)
-    long_lines = sum(len(ln) > 200 for ln in lines)
-    style = max(0, min(100, 40 + sections * 15 - pronouns * 3 - long_lines * 5))
-
-    soft = min(100, sum(s in lower for s in SOFT_SKILLS) * 25)
-
-    scores = {"impact": impact, "brevity": brevity, "style": style, "soft_skills": soft}
-    return {"scores": scores, "talent_score": round(sum(scores.values()) / 4)}
-
-
 def score_candidate_against_jobs(
     extracted_skills: list[str],
     experience_years: int,
@@ -1043,7 +1006,6 @@ def run_talent_extraction_pipeline(raw_text: str, overrides: dict[str, Any] | No
         "candidate_id": cand_id,
         **parsed,
         "raw_resume_text": raw_text,
-        **score_resume_quality(raw_text),
         "matched_job_id": match["best_job_id"],
         "matched_job_title": match["best_job_title"],
         "match_score": match["match_score"],

@@ -191,6 +191,19 @@
 }</pre>
       </section>
     </div>
+    <section class="panel" style="margin-bottom:1.5rem;">
+      <h2>6. Monitoring, Logging &amp; Cost Management</h2>
+      <table>
+        <thead><tr><th>Service</th><th>Purpose in TalentAI</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Amazon CloudWatch Logs</strong></td><td>CloudWatch Agent on EC2 ships Gunicorn and Nginx access/error logs to log groups <code>/talentai/*</code> (7-day retention).</td></tr>
+          <tr><td><strong>Amazon CloudWatch Metrics</strong></td><td>EC2 CPU plus memory and disk usage (namespace <code>TalentAI</code>) shown on the <code>TalentAI-Dashboard</code>.</td></tr>
+          <tr><td><strong>CloudWatch Alarms</strong></td><td>CPU &gt; 80% and memory &gt; 85% alarms notify the existing SNS topic.</td></tr>
+          <tr><td><strong>AWS Budgets / Cost Explorer</strong></td><td>Monthly cost budget with an 80% email alert, plus cost review in Cost Explorer.</td></tr>
+          <tr><td><strong>IAM</strong></td><td>EC2 role also has <code>CloudWatchAgentServerPolicy</code> so the agent can write logs and metrics.</td></tr>
+        </tbody>
+      </table>
+    </section>
   </main>
 
   <script>

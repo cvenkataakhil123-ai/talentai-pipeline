@@ -279,7 +279,6 @@
           Email: <strong style="color:var(--text);">${escapeHtml(c.email)}</strong> ·
           Phone: <strong style="color:var(--text);">${escapeHtml(c.phone)}</strong><br/>
           Best Fit Role: <strong style="color:var(--accent);">${escapeHtml(c.matched_job_title)} (${c.match_score}%)</strong><br/>
-          ${c.scores ? `Talent Score: <strong style="color:var(--text);">${c.talent_score}/100</strong> (Impact ${c.scores.impact}, Brevity ${c.scores.brevity}, Style ${c.scores.style}, Soft skills ${c.scores.soft_skills})<br/>` : ''}
           SNS Message ID: <code>${escapeHtml(c.sns_message_id || 'N/A')}</code>
         </p>
         ${cats}

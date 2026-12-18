@@ -15,6 +15,9 @@ flowchart LR
     NLP -->|Stage 4: SKILLS_EXTRACTED / HIGH_MATCH_ALERT| SNS
     IAM["AWS IAM Role / Credentials"] -.->|Authorizes Boto3| API
     EC2["Amazon EC2 Host"] -->|Runs Gunicorn + IMDSv2| API
+    EC2 -->|CloudWatch Agent: logs + metrics| CW["Amazon CloudWatch (Logs, Dashboard, Alarms)"]
+    CW -->|Alarm notifications| SNS
+    BUD["AWS Budgets / Cost Explorer"] -.->|Cost alerts by email| EC2
 ```
 
 ### Event-Driven Pipeline Stages
@@ -198,3 +201,26 @@ Open **http://localhost:5000** in your browser.
 | `POST` | `/api/aws/bootstrap` | Auto-create the 4 DynamoDB tables via Boto3 |
 | `POST` | `/api/aws/sns/subscribe` | Subscribe an email address to the SNS topic |
 | `POST` | `/api/aws/sns/test` | Publish a test ping notification to Amazon SNS |
+
+---
+
+## 9. Monitoring, Logging & Cost Management
+
+| Service | Purpose |
+|---|---|
+| Amazon CloudWatch Logs | Gunicorn and Nginx logs shipped from EC2 to `/talentai/*` log groups (7-day retention) |
+| CloudWatch Metrics + Dashboard | CPU, memory and disk on `TalentAI-Dashboard` |
+| CloudWatch Alarms | CPU > 80% and memory > 85%, notifying the SNS topic |
+| AWS Budgets / Cost Explorer | Monthly budget with an 80% email alert |
+
+**Log file locations on EC2**
+- `/var/log/talentai/access.log` and `/var/log/talentai/error.log` (Gunicorn)
+- `/var/log/nginx/access.log` and `/var/log/nginx/error.log` (Nginx)
+
+Run Gunicorn with log files:
+```bash
+gunicorn --workers 2 --bind 0.0.0.0:5000 \
+  --access-logfile /var/log/talentai/access.log \
+  --error-logfile /var/log/talentai/error.log app:app
+```
+The EC2 IAM role needs the `CloudWatchAgentServerPolicy` managed policy. The CloudWatch Agent uses the instance's own region, so the agent config needs no region setting.
